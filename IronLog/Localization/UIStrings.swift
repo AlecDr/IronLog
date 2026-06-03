@@ -19,6 +19,7 @@ enum UIStringKey: String {
     case account, memberSince, language, lockNow, resetApp
     case resetFooter, resetTitle, resetConfirm, resetMessage, deleteAllData
     case goalStrength, goalHypertrophy, goalGeneral, goalEndurance, goalBeginner
+    case demonstrations, demoAnimated, demoStatic, demonstration
 }
 
 enum UIStrings {
@@ -114,6 +115,11 @@ enum UIStrings {
         .goalHypertrophy: [.en: "Hypertrophy", .es: "Hipertrofia", .ptBR: "Hipertrofia"],
         .goalGeneral: [.en: "General Fitness", .es: "Fitness general", .ptBR: "Condicionamento geral"],
         .goalEndurance: [.en: "Endurance", .es: "Resistencia", .ptBR: "Resistência"],
-        .goalBeginner: [.en: "Beginner", .es: "Principiante", .ptBR: "Iniciante"]
+        .goalBeginner: [.en: "Beginner", .es: "Principiante", .ptBR: "Iniciante"],
+
+        .demonstrations: [.en: "Demonstrations", .es: "Demostraciones", .ptBR: "Demonstrações"],
+        .demoAnimated: [.en: "Animated", .es: "Animadas", .ptBR: "Animadas"],
+        .demoStatic: [.en: "Static (start / finish)", .es: "Estáticas (inicio / final)", .ptBR: "Estáticas (início / final)"],
+        .demonstration: [.en: "Demonstration", .es: "Demostración", .ptBR: "Demonstração"]
     ]
 }

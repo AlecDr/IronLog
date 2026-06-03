@@ -14,6 +14,7 @@ enum GuideImageLoader {
 /// step-by-step instructions, and the prescribed sets/reps/rest.
 struct ExerciseHowToView: View {
     @Environment(LocalizationManager.self) private var loc
+    @Environment(AppSettings.self) private var settings
     let exercise: ExerciseVM
 
     private var guide: ExerciseGuide? {
@@ -24,8 +25,13 @@ struct ExerciseHowToView: View {
         List {
             if let guide {
                 Section {
-                    GuidePhotos(imageNames: guide.imageNames)
-                        .listRowInsets(EdgeInsets())
+                    if settings.animatedDemos {
+                        AnimatedDemo(imageNames: guide.imageNames)
+                            .listRowInsets(EdgeInsets())
+                    } else {
+                        GuidePhotos(imageNames: guide.imageNames)
+                            .listRowInsets(EdgeInsets())
+                    }
                 }
                 Section(loc.t(.stepsSection)) {
                     let steps = loc.pick(guide.instructions)
@@ -61,6 +67,54 @@ struct ExerciseHowToView: View {
         }
         .navigationTitle(exercise.name)
         .navigationBarTitleDisplayMode(.large)
+    }
+}
+
+/// A looping demonstration that crossfades between the start and finish photos.
+private struct AnimatedDemo: View {
+    @Environment(LocalizationManager.self) private var loc
+    let imageNames: [String]
+
+    @State private var showFinish = false
+
+    private var images: [UIImage] {
+        imageNames.compactMap { GuideImageLoader.uiImage($0) }
+    }
+
+    var body: some View {
+        VStack(spacing: 6) {
+            ZStack {
+                if let start = images.first {
+                    Image(uiImage: start)
+                        .resizable().aspectRatio(contentMode: .fill)
+                }
+                if images.count > 1 {
+                    Image(uiImage: images[1])
+                        .resizable().aspectRatio(contentMode: .fill)
+                        .opacity(showFinish ? 1 : 0)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: 230)
+            .clipped()
+            .overlay(alignment: .topTrailing) {
+                Label(loc.t(.demonstration), systemImage: "play.circle.fill")
+                    .font(.caption2.weight(.semibold))
+                    .padding(.horizontal, 8).padding(.vertical, 4)
+                    .background(.ultraThinMaterial, in: Capsule())
+                    .padding(8)
+            }
+
+            Text(loc.t(.demonstration))
+                .font(.caption).foregroundStyle(.secondary)
+                .padding(.bottom, 6)
+        }
+        .onAppear {
+            guard images.count > 1 else { return }
+            withAnimation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true)) {
+                showFinish = true
+            }
+        }
     }
 }
 

@@ -6,6 +6,7 @@ struct IronLogApp: App {
     let container: ModelContainer
     @State private var auth = AuthManager()
     @State private var loc = LocalizationManager()
+    @State private var settings = AppSettings()
 
     init() {
         do {
@@ -38,6 +39,7 @@ struct IronLogApp: App {
             RootView()
                 .environment(auth)
                 .environment(loc)
+                .environment(settings)
         }
         .modelContainer(container)
     }

@@ -4,6 +4,7 @@ import SwiftData
 struct ProfileView: View {
     @Environment(AuthManager.self) private var auth
     @Environment(LocalizationManager.self) private var loc
+    @Environment(AppSettings.self) private var settings
     @Environment(\.modelContext) private var context
     @Query private var profiles: [UserProfile]
 
@@ -13,6 +14,7 @@ struct ProfileView: View {
 
     var body: some View {
         @Bindable var loc = loc
+        @Bindable var settings = settings
         NavigationStack {
             Form {
                 Section(loc.t(.account)) {
@@ -34,6 +36,10 @@ struct ProfileView: View {
                         ForEach(AppLanguage.allCases) { lang in
                             Text(lang.displayName).tag(lang)
                         }
+                    }
+                    Picker(loc.t(.demonstrations), selection: $settings.animatedDemos) {
+                        Text(loc.t(.demoAnimated)).tag(true)
+                        Text(loc.t(.demoStatic)).tag(false)
                     }
                 }
 
