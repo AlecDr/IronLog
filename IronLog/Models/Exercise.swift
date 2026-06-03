@@ -13,6 +13,9 @@ final class Exercise {
     var restSeconds: Int
     var order: Int
     var notes: String
+    /// Links to an `ExerciseCatalog` guide for localized name + how-to. Nil for
+    /// free-text custom exercises.
+    var guideKey: String?
 
     var day: WorkoutDay?
 
@@ -24,8 +27,10 @@ final class Exercise {
         targetReps: String = "8–12",
         restSeconds: Int = 90,
         order: Int = 0,
-        notes: String = ""
+        notes: String = "",
+        guideKey: String? = nil
     ) {
+        self.guideKey = guideKey
         self.id = id
         self.name = name
         self.muscleGroup = muscleGroup

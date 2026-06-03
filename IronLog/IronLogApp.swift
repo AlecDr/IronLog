@@ -5,6 +5,7 @@ import SwiftData
 struct IronLogApp: App {
     let container: ModelContainer
     @State private var auth = AuthManager()
+    @State private var loc = LocalizationManager()
 
     init() {
         do {
@@ -14,8 +15,7 @@ struct IronLogApp: App {
         } catch {
             fatalError("Failed to create ModelContainer: \(error)")
         }
-        // Seed prepopulated workouts on first launch.
-        SeedData.seedIfNeeded(context: container.mainContext)
+        // Library programs are read from the bundled catalog — no DB seeding.
 
         #if DEBUG
         // UI-test scaffolding: launch with IRONLOG_UITEST=1 to skip the Face ID
@@ -37,6 +37,7 @@ struct IronLogApp: App {
         WindowGroup {
             RootView()
                 .environment(auth)
+                .environment(loc)
         }
         .modelContainer(container)
     }

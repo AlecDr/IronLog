@@ -3,6 +3,7 @@ import SwiftUI
 /// Shown when an account exists but the app is locked. Auto-prompts Face ID.
 struct LockView: View {
     @Environment(AuthManager.self) private var auth
+    @Environment(LocalizationManager.self) private var loc
 
     var body: some View {
         VStack(spacing: 24) {
@@ -10,7 +11,7 @@ struct LockView: View {
             Image(systemName: "lock.shield.fill")
                 .font(.system(size: 64))
                 .foregroundStyle(.tint)
-            Text("IronLog is locked")
+            Text(loc.t(.lockedTitle))
                 .font(.title2.bold())
             if let error = auth.lastError {
                 Text(error)
@@ -23,7 +24,7 @@ struct LockView: View {
             Button {
                 Task { await auth.authenticate() }
             } label: {
-                Label("Unlock with Face ID", systemImage: "faceid")
+                Label(loc.t(.unlockFaceID), systemImage: "faceid")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)

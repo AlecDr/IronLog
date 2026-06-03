@@ -51,4 +51,15 @@ enum ProgramGoal: String, CaseIterable, Identifiable {
     case beginner = "Beginner"
 
     var id: String { rawValue }
+
+    /// The UI string key for this goal's localized label.
+    var stringKey: UIStringKey {
+        switch self {
+        case .strength: return .goalStrength
+        case .hypertrophy: return .goalHypertrophy
+        case .general: return .goalGeneral
+        case .endurance: return .goalEndurance
+        case .beginner: return .goalBeginner
+        }
+    }
 }

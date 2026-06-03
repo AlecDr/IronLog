@@ -4,6 +4,7 @@ import SwiftData
 /// First-launch screen: create the single local account/profile.
 struct RegistrationView: View {
     @Environment(AuthManager.self) private var auth
+    @Environment(LocalizationManager.self) private var loc
     @Environment(\.modelContext) private var context
 
     @State private var name = ""
@@ -17,29 +18,24 @@ struct RegistrationView: View {
         NavigationStack {
             Form {
                 Section {
-                    Text("Welcome to IronLog 💪")
-                        .font(.title2.bold())
-                    Text("Create a local account on this device. Your data stays on your phone and is unlocked with Face ID.")
-                        .foregroundStyle(.secondary)
-                        .font(.subheadline)
+                    Text(loc.t(.welcomeTitle)).font(.title2.bold())
+                    Text(loc.t(.welcomeBody))
+                        .foregroundStyle(.secondary).font(.subheadline)
                 }
-
-                Section("Your name") {
-                    TextField("e.g. Alex", text: $name)
+                Section(loc.t(.yourName)) {
+                    TextField(loc.t(.namePlaceholder), text: $name)
                         .textInputAutocapitalization(.words)
                 }
-
                 Section {
-                    Toggle("Use metric (kg)", isOn: $usesMetric)
+                    Toggle(loc.t(.useMetric), isOn: $usesMetric)
                 }
             }
-            .navigationTitle("Get Started")
+            .navigationTitle(loc.t(.getStartedTitle))
             .safeAreaInset(edge: .bottom) {
                 Button {
                     register()
                 } label: {
-                    Text("Create Account")
-                        .frame(maxWidth: .infinity)
+                    Text(loc.t(.createAccount)).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)

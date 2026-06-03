@@ -5,24 +5,19 @@ import SwiftData
 /// programs are read-only but can be duplicated into an editable copy.
 struct ProgramDetailView: View {
     @Environment(\.modelContext) private var context
-    @Bindable var program: Program
+    @Environment(LocalizationManager.self) private var loc
+    let program: ProgramVM
 
-    @State private var editingProgram: Program?
+    @State private var editing: Program?
 
     var body: some View {
         List {
             if !program.summary.isEmpty {
-                Section {
-                    Text(program.summary)
-                        .foregroundStyle(.secondary)
-                }
+                Section { Text(program.summary).foregroundStyle(.secondary) }
             }
-
-            Section("Training Days") {
-                ForEach(program.orderedDays) { day in
-                    NavigationLink(value: day) {
-                        DayRow(day: day)
-                    }
+            Section(loc.t(.trainingDays)) {
+                ForEach(program.days) { day in
+                    NavigationLink(value: day) { DayRow(day: day) }
                 }
             }
         }
@@ -31,63 +26,43 @@ struct ProgramDetailView: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 if program.isCustom {
-                    Button("Edit") { editingProgram = program }
+                    Button(loc.t(.edit)) { editing = fetchCustom() }
                 } else {
                     Button {
-                        editingProgram = duplicate()
+                        if let key = program.catalogKey {
+                            editing = ContentBuilder.makeCustomCopy(of: key, loc, context: context)
+                        }
                     } label: {
-                        Label("Duplicate", systemImage: "plus.square.on.square")
+                        Label(loc.t(.duplicate), systemImage: "plus.square.on.square")
                     }
                 }
             }
         }
-        .sheet(item: $editingProgram) { target in
-            ProgramEditorView(program: target, isNew: target !== program)
+        .sheet(item: $editing) { target in
+            // A duplicated (library) program is freshly inserted → treat as new.
+            ProgramEditorView(program: target, isNew: !program.isCustom)
         }
     }
 
-    /// Clones a library program (with all days & exercises) into an editable copy.
-    private func duplicate() -> Program {
-        let copy = Program(
-            name: "\(program.name) (Copy)",
-            summary: program.summary,
-            goal: program.goal,
-            isCustom: true
-        )
-        copy.days = program.orderedDays.map { srcDay in
-            let day = WorkoutDay(name: srcDay.name, focus: srcDay.focus, order: srcDay.order)
-            day.exercises = srcDay.orderedExercises.map { src in
-                Exercise(
-                    name: src.name,
-                    muscleGroup: src.muscleGroup,
-                    targetSets: src.targetSets,
-                    targetReps: src.targetReps,
-                    restSeconds: src.restSeconds,
-                    order: src.order,
-                    notes: src.notes
-                )
-            }
-            return day
-        }
-        context.insert(copy)
-        try? context.save()
-        return copy
+    private func fetchCustom() -> Program? {
+        guard let pid = program.customPID else { return nil }
+        return context.model(for: pid) as? Program
     }
 }
 
-private struct DayRow: View {
-    let day: WorkoutDay
+struct DayRow: View {
+    @Environment(LocalizationManager.self) private var loc
+    let day: DayVM
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(day.name)
-                .font(.headline)
+            Text(day.name).font(.headline)
             HStack(spacing: 8) {
                 if !day.focus.isEmpty {
                     Text(day.focus)
                     Text("·")
                 }
-                Text("\(day.exercises.count) exercises")
+                Text("\(day.exercises.count) \(loc.t(.exercisesWord))")
             }
             .font(.caption)
             .foregroundStyle(.secondary)

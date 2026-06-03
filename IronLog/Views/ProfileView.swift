@@ -3,6 +3,7 @@ import SwiftData
 
 struct ProfileView: View {
     @Environment(AuthManager.self) private var auth
+    @Environment(LocalizationManager.self) private var loc
     @Environment(\.modelContext) private var context
     @Query private var profiles: [UserProfile]
 
@@ -11,15 +12,17 @@ struct ProfileView: View {
     private var profile: UserProfile? { profiles.first }
 
     var body: some View {
+        @Bindable var loc = loc
         NavigationStack {
             Form {
-                Section("Account") {
-                    LabeledContent("Name", value: profile?.name ?? "—")
+                Section(loc.t(.account)) {
+                    LabeledContent(loc.t(.nameField), value: profile?.name ?? "—")
                     if let created = profile?.createdAt {
-                        LabeledContent("Member since", value: created.formatted(date: .abbreviated, time: .omitted))
+                        LabeledContent(loc.t(.memberSince),
+                                       value: created.formatted(date: .abbreviated, time: .omitted))
                     }
                     if let profile {
-                        Toggle("Use metric (kg)", isOn: Binding(
+                        Toggle(loc.t(.useMetric), isOn: Binding(
                             get: { profile.usesMetric },
                             set: { profile.usesMetric = $0; try? context.save() }
                         ))
@@ -27,29 +30,35 @@ struct ProfileView: View {
                 }
 
                 Section {
-                    Button("Lock Now", systemImage: "lock.fill") {
-                        auth.lock()
+                    Picker(loc.t(.language), selection: $loc.language) {
+                        ForEach(AppLanguage.allCases) { lang in
+                            Text(lang.displayName).tag(lang)
+                        }
                     }
                 }
 
                 Section {
-                    Button("Reset App", systemImage: "trash", role: .destructive) {
+                    Button(loc.t(.lockNow), systemImage: "lock.fill") { auth.lock() }
+                }
+
+                Section {
+                    Button(loc.t(.resetApp), systemImage: "trash", role: .destructive) {
                         showResetConfirm = true
                     }
                 } footer: {
-                    Text("Removes your account and all workouts from this device.")
+                    Text(loc.t(.resetFooter))
                 }
             }
-            .navigationTitle("Profile")
+            .navigationTitle(loc.t(.tabProfile))
             .confirmationDialog(
-                "Reset everything?",
+                loc.t(.resetTitle),
                 isPresented: $showResetConfirm,
                 titleVisibility: .visible
             ) {
-                Button("Delete all data", role: .destructive) { resetApp() }
-                Button("Cancel", role: .cancel) {}
+                Button(loc.t(.resetConfirm), role: .destructive) { resetApp() }
+                Button(loc.t(.cancel), role: .cancel) {}
             } message: {
-                Text("This deletes your account and every workout, including custom ones. This can't be undone.")
+                Text(loc.t(.resetMessage))
             }
         }
     }

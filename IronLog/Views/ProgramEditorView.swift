@@ -5,9 +5,9 @@ import SwiftData
 struct ProgramEditorView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(LocalizationManager.self) private var loc
 
     @Bindable var program: Program
-    /// When true, cancelling deletes the program (it was freshly inserted).
     let isNew: Bool
 
     @State private var editingDay: WorkoutDay?
@@ -19,33 +19,30 @@ struct ProgramEditorView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Details") {
-                    TextField("Program name", text: $program.name)
-                    TextField("Summary (optional)", text: $program.summary, axis: .vertical)
-                    Picker("Goal", selection: $program.goal) {
+                Section(loc.t(.details)) {
+                    TextField(loc.t(.programNamePh), text: $program.name)
+                    TextField(loc.t(.summaryPh), text: $program.summary, axis: .vertical)
+                    Picker(loc.t(.goal), selection: $program.goal) {
                         ForEach(ProgramGoal.allCases) { goal in
-                            Text(goal.rawValue).tag(goal.rawValue)
+                            Text(loc.t(goal.stringKey)).tag(goal.rawValue)
                         }
                     }
                 }
 
-                Section("Training Days") {
+                Section(loc.t(.trainingDays)) {
                     ForEach(program.orderedDays) { day in
                         Button {
                             editingDay = day
                         } label: {
                             HStack {
                                 VStack(alignment: .leading) {
-                                    Text(day.name.isEmpty ? "Untitled Day" : day.name)
+                                    Text(day.name.isEmpty ? loc.t(.untitledDay) : day.name)
                                         .foregroundStyle(.primary)
-                                    Text("\(day.exercises.count) exercises")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
+                                    Text("\(day.exercises.count) \(loc.t(.exercisesWord))")
+                                        .font(.caption).foregroundStyle(.secondary)
                                 }
                                 Spacer()
-                                Image(systemName: "chevron.right")
-                                    .font(.caption)
-                                    .foregroundStyle(.tertiary)
+                                Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
                             }
                         }
                     }
@@ -54,23 +51,21 @@ struct ProgramEditorView: View {
                     Button {
                         addDay()
                     } label: {
-                        Label("Add Day", systemImage: "plus.circle.fill")
+                        Label(loc.t(.addDay), systemImage: "plus.circle.fill")
                     }
                 }
             }
-            .navigationTitle(isNew ? "New Program" : "Edit Program")
+            .navigationTitle(isNew ? loc.t(.newProgramTitle) : loc.t(.editProgramTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", role: .cancel) { cancel() }
+                    Button(loc.t(.cancel), role: .cancel) { cancel() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save() }.disabled(!canSave)
+                    Button(loc.t(.save)) { save() }.disabled(!canSave)
                 }
             }
-            .sheet(item: $editingDay) { day in
-                WorkoutDayEditorView(day: day)
-            }
+            .sheet(item: $editingDay) { WorkoutDayEditorView(day: $0) }
         }
         .interactiveDismissDisabled()
     }
@@ -94,13 +89,10 @@ struct ProgramEditorView: View {
     }
 
     private func reindex() {
-        for (index, day) in program.orderedDays.enumerated() {
-            day.order = index
-        }
+        for (index, day) in program.orderedDays.enumerated() { day.order = index }
     }
 
     private func save() {
-        // Drop any unnamed days left behind.
         for day in program.days where day.name.trimmingCharacters(in: .whitespaces).isEmpty {
             program.days.removeAll { $0 === day }
             context.delete(day)
@@ -112,9 +104,7 @@ struct ProgramEditorView: View {
     }
 
     private func cancel() {
-        if isNew {
-            context.delete(program) // cascades to days & exercises
-        }
+        if isNew { context.delete(program) }
         try? context.save()
         dismiss()
     }
